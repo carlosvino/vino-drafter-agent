@@ -1,0 +1,106 @@
+[project]
+name = "vino-drafter-agent"
+version = "0.1.0"
+description = "Production-grade AI agent system for automated architectural drafter intake at Vino Contracting"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "Proprietary"}
+authors = [
+    {name = "Carlos Barragan", email = "carlos@vinocontracting.com"},
+]
+dependencies = [
+    # Core agent runtime (modern replacement for legacy CrewAI prototype)
+    "openai-agents>=0.2.0",
+    "pydantic>=2.5.0",
+    "pydantic-settings>=2.0.0",
+    "python-dotenv>=1.0.0",
+
+    # Integrations
+    "google-api-python-client>=2.108.0",
+    "google-auth>=2.20.0",
+    "google-auth-httplib2>=0.1.1",
+    "google-auth-oauthlib>=1.1.0",
+    "requests>=2.31.0",
+
+    # PDF generation
+    "reportlab>=4.0.0",
+
+    # Reliability
+    "tenacity>=8.2.0",
+
+    # Observability
+    "structlog>=23.0.0",
+    "prometheus-client>=0.17.0",
+
+    # Web / triggers (PR9+)
+    "fastapi>=0.100.0",
+    "uvicorn[standard]>=0.23.0",
+    "apscheduler>=3.10.0",
+
+    # Data
+    "sqlalchemy>=2.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.4.0",
+    "mypy>=1.10.0",
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+    "pytest-cov>=5.0.0",
+    "pre-commit>=3.7.0",
+    "pip-audit>=2.7.0",
+    "vcrpy>=6.0.0",
+    "respx>=0.21.0",
+]
+
+[project.scripts]
+vino-drafter = "vino_drafter.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.uv]
+dev-dependencies = [
+    "ruff>=0.4.0",
+    "mypy>=1.10.0",
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+    "pytest-cov>=5.0.0",
+    "pre-commit>=3.7.0",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+ignore = ["E501", "B008"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["reportlab.*", "googleapiclient.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+addopts = "-ra -q --strict-markers"
+testpaths = ["tests"]
+asyncio_mode = "auto"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/vino_drafter"]
